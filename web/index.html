@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light">
   <meta name="description" content="Live progress for local agents and subagents.">
   <title>Pigwatch · Agent activity</title>
   <link rel="stylesheet" href="/styles.css">
@@ -80,10 +80,10 @@
 
       <div id="run-workspace" hidden>
         <dl class="metrics" aria-label="Run summary">
-          <div class="metric"><dt><i aria-hidden="true"></i>Agents</dt><dd id="agents-total">0</dd></div>
-          <div class="metric" data-status="running"><dt><i aria-hidden="true"></i>Running</dt><dd id="running-total">0</dd></div>
-          <div class="metric" data-status="completed"><dt><i aria-hidden="true"></i>Completed</dt><dd id="completed-total">0</dd></div>
-          <div class="metric" data-status="failed"><dt><i aria-hidden="true"></i>Failed</dt><dd id="failed-total">0</dd></div>
+          <div class="metric"><dt>Agents</dt><dd id="agents-total">0</dd></div>
+          <div class="metric" data-status="running"><dt>Running</dt><dd id="running-total">0</dd></div>
+          <div class="metric" data-status="completed"><dt>Completed</dt><dd id="completed-total">0</dd></div>
+          <div class="metric" data-status="failed"><dt>Failed</dt><dd id="failed-total">0</dd></div>
         </dl>
 
         <div class="panels">
@@ -150,18 +150,20 @@
       <div><h2 id="setup-title">Connect an agent</h2><p>Send an update to <code id="setup-address"></code>.</p></div>
       <form method="dialog"><button class="button close-button" aria-label="Close" autofocus>×</button></form>
     </div>
-    <fieldset class="setup-methods">
-      <legend class="visually-hidden">Reporting method</legend>
-      <label><input type="radio" name="method" value="cli" checked><span>CLI</span></label>
-      <label><input type="radio" name="method" value="http"><span>HTTP</span></label>
-    </fieldset>
-    <p id="method-hint" class="method-hint"></p>
-    <pre class="setup-command"><code id="report-command"></code></pre>
-    <div class="dialog-footer">
-      <a class="guide-link" href="/docs">Read the agent guide</a>
-      <button class="button button-primary" id="copy-command" type="button">Copy command</button>
+    <div class="dialog-body">
+      <fieldset class="setup-methods">
+        <legend class="visually-hidden">Reporting method</legend>
+        <label><input type="radio" name="method" value="cli" checked><span>CLI</span></label>
+        <label><input type="radio" name="method" value="http"><span>HTTP</span></label>
+      </fieldset>
+      <p id="method-hint" class="method-hint"></p>
+      <pre class="setup-command"><code id="report-command"></code></pre>
+      <div class="dialog-footer">
+        <a class="guide-link" href="/docs">Read the agent guide</a>
+        <button class="button button-primary" id="copy-command" type="button">Copy command</button>
+      </div>
+      <p id="copy-result" class="copy-result" role="status" hidden></p>
     </div>
-    <p id="copy-result" class="copy-result" role="status" hidden></p>
   </dialog>
 </body>
 </html>
