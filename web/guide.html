@@ -5,21 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Agent integration guide · Pigwatch</title>
+  <link rel="icon" href="/pig.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/favicon.png">
   <link rel="stylesheet" href="/styles.css">
+  <script src="/copy-agents.js" defer></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="/" aria-label="Pigwatch dashboard">
-        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="brand-mark" aria-hidden="true"><img src="/pig.svg" alt="" width="32" height="32"></span>
         <span>Pigwatch</span>
       </a>
       <div class="topbar-actions">
-        <a class="guide-link raw-guide" href="/docs/agents.md">Plain-text guide</a>
-        <a class="button button-secondary" href="/">Dashboard</a>
+        <!-- NAV -->
+        <button class="button button-secondary" type="button" data-copy-agents title="Copy AGENTS.md to the clipboard">
+          <span class="copy-icon" aria-hidden="true"></span> <span class="copy-labels"><span data-for="idle">Copy AGENTS.md</span><span data-for="copied" aria-hidden="true">Copied AGENTS.md</span><span data-for="failed" aria-hidden="true">Copy failed</span></span>
+        </button>
       </div>
     </div>
   </header>
-  <main class="guide"><!-- GUIDE --></main>
+  <main class="guide"><!-- RAW --><!-- GUIDE --></main>
 </body>
 </html>

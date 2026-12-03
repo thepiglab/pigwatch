@@ -90,6 +90,15 @@ async fn main() -> anyhow::Result<()> {
             "fixtures" => Some("tests".into()),
             _ => Some("coordinator".into()),
         };
+        update.tool = Some("Claude Code".into());
+        if agent == "coordinator" {
+            update.model = Some("claude-opus-5-5".into());
+            update.reasoning = Some("high".into());
+            update.thread = Some("Repository health check".into());
+        } else {
+            update.model = Some("claude-sonnet-5-5".into());
+            update.reasoning = Some("medium".into());
+        }
         client.report(&update).await?;
         tokio::time::sleep(Duration::from_millis(450)).await;
     }

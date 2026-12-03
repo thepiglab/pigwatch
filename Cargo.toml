@@ -11,17 +11,18 @@ required-features = ["server"]
 
 [features]
 default = ["server"]
-server = ["dep:axum", "dep:clap", "dep:futures-util", "dep:pulldown-cmark", "dep:rusqlite", "dep:tokio"]
+server = ["dep:axum", "dep:clap", "dep:futures-util", "dep:pulldown-cmark", "dep:rusqlite", "dep:serde_json", "dep:tokio"]
 
 [dependencies]
 anyhow = "1"
-axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"], optional = true }
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio"], optional = true }
 clap = { version = "4", features = ["derive", "env"], optional = true }
 futures-util = { version = "0.3", optional = true }
 pulldown-cmark = { version = "0.13", default-features = false, features = ["html"], optional = true }
 reqwest = { version = "0.12", default-features = false, features = ["json"] }
 rusqlite = { version = "0.38", features = ["bundled"], optional = true }
 serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"], optional = true }
 tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "sync", "time"], optional = true }
 
 [[example]]

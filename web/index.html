@@ -6,24 +6,34 @@
   <meta name="color-scheme" content="light">
   <meta name="description" content="Live progress for local agents and subagents.">
   <title>Pigwatch · Agent activity</title>
+  <link rel="icon" href="/pig.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/favicon.png">
   <link rel="stylesheet" href="/styles.css">
+  <script src="/avatar.js" defer></script>
   <script src="/app.js" defer></script>
+  <script src="/copy-agents.js" defer></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="/" aria-label="Pigwatch dashboard">
-        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span>Pigwatch</span>
-      </a>
-      <div class="topbar-actions">
-        <a class="guide-link" href="/docs">Agent guide</a>
+      <div class="topbar-start">
+        <a class="brand" href="/" aria-label="Pigwatch dashboard">
+          <span class="brand-mark" aria-hidden="true"><img src="/pig.svg" alt="" width="32" height="32"></span>
+          <span>Pigwatch</span>
+        </a>
         <span id="connection" class="connection" role="status" data-state="connecting">
           <span class="connection-dot" aria-hidden="true"></span>
           <span id="connection-text">Connecting</span>
         </span>
+      </div>
+      <div class="topbar-actions">
+        <!-- NAV -->
+        <button class="button button-secondary" type="button" data-copy-agents title="Copy AGENTS.md to the clipboard">
+          <span class="copy-icon" aria-hidden="true"></span> <span class="copy-labels"><span data-for="idle">Copy AGENTS.md</span><span data-for="copied" aria-hidden="true">Copied AGENTS.md</span><span data-for="failed" aria-hidden="true">Copy failed</span></span>
+        </button>
         <button class="button button-primary" type="button" data-setup>
-          <span class="terminal-icon" aria-hidden="true"></span> Agent setup
+          <span class="terminal-icon" aria-hidden="true"></span> <span class="wide-only">Agent setup</span><span class="narrow-only">Setup</span>
         </button>
       </div>
     </div>
@@ -35,6 +45,10 @@
         <h2 id="runs-title">Runs</h2>
         <span class="count" id="run-count">0</span>
       </div>
+      <label class="select-wrap project-filter" id="project-filter" hidden>
+        <span class="visually-hidden">Show runs from</span>
+        <select id="filter-project"><option value="">All projects</option></select>
+      </label>
       <nav id="runs" aria-labelledby="runs-title">
         <p id="runs-empty" class="sidebar-empty">No runs yet</p>
       </nav>
@@ -51,6 +65,7 @@
           <div class="run-caption" id="run-caption" hidden>
             <span id="run-status" class="state-pill"><i aria-hidden="true"></i><span></span></span>
             <code id="run-id"></code>
+            <a id="run-project" class="project-chip" hidden></a>
           </div>
         </div>
         <div class="last-update" id="last-update" hidden>
@@ -78,6 +93,14 @@
         </div>
       </section>
 
+      <section id="no-runs" class="onboarding" hidden>
+        <div class="onboarding-copy">
+          <h2 id="no-runs-title">No runs here yet</h2>
+          <p id="no-runs-text"></p>
+          <button class="button" type="button" id="show-all-runs">Show all runs</button>
+        </div>
+      </section>
+
       <div id="run-workspace" hidden>
         <dl class="metrics" aria-label="Run summary">
           <div class="metric"><dt>Agents</dt><dd id="agents-total">0</dd></div>
@@ -99,7 +122,7 @@
           <section class="panel" aria-labelledby="activity-title">
             <header class="panel-header">
               <h2 id="activity-title">Activity</h2>
-              <label class="activity-filter">
+              <label class="select-wrap activity-filter">
                 <span class="visually-hidden">Filter activity by agent</span>
                 <select id="filter-agent" disabled><option value="">All agents</option></select>
               </label>
@@ -117,17 +140,25 @@
   <template id="run-template">
     <button class="run-button" type="button">
       <span class="run-name"></span>
+      <span class="run-project" hidden></span>
       <span class="run-meta"><i aria-hidden="true"></i><span></span></span>
+      <span class="run-when"></span>
     </button>
   </template>
 
   <template id="agent-template">
     <li class="agent-row">
       <div class="agent-top">
+        <span class="avatar" aria-hidden="true"></span>
         <h3></h3>
         <span class="state-pill"><i aria-hidden="true"></i><span></span></span>
       </div>
       <p class="agent-message"></p>
+      <p class="agent-details" hidden>
+        <span class="agent-model"></span>
+        <a class="agent-thread" hidden>Open thread</a>
+        <code class="agent-thread-id" hidden></code>
+      </p>
       <p class="agent-parent" hidden></p>
       <div class="progress-row" hidden>
         <progress max="100"></progress>
@@ -147,20 +178,21 @@
 
   <dialog id="setup-dialog" aria-labelledby="setup-title">
     <div class="dialog-heading">
-      <div><h2 id="setup-title">Connect an agent</h2><p>Send an update to <code id="setup-address"></code>.</p></div>
+      <div><h2 id="setup-title">Connect an agent</h2><p>Reports go to <code id="setup-address"></code>.</p></div>
       <form method="dialog"><button class="button close-button" aria-label="Close" autofocus>×</button></form>
     </div>
     <div class="dialog-body">
       <fieldset class="setup-methods">
         <legend class="visually-hidden">Reporting method</legend>
-        <label><input type="radio" name="method" value="cli" checked><span>CLI</span></label>
+        <label><input type="radio" name="method" value="auto" checked><span>Auto</span></label>
+        <label><input type="radio" name="method" value="cli"><span>CLI</span></label>
         <label><input type="radio" name="method" value="http"><span>HTTP</span></label>
       </fieldset>
       <p id="method-hint" class="method-hint"></p>
       <pre class="setup-command"><code id="report-command"></code></pre>
       <div class="dialog-footer">
         <a class="guide-link" href="/docs">Read the agent guide</a>
-        <button class="button button-primary" id="copy-command" type="button">Copy command</button>
+        <button class="button button-primary" id="copy-command" type="button"><span class="copy-labels"><span data-for="idle">Copy command</span><span data-for="copied" aria-hidden="true">Copied</span></span></button>
       </div>
       <p id="copy-result" class="copy-result" role="status" hidden></p>
     </div>
