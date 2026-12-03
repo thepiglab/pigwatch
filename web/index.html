@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Live progress for local agents and subagents.">
+  <title>Pigwatch · Agent activity</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="Pigwatch dashboard">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>Pigwatch</span>
+      </a>
+      <div class="topbar-actions">
+        <a class="guide-link" href="/docs">Agent guide</a>
+        <span id="connection" class="connection" role="status" data-state="connecting">
+          <span class="connection-dot" aria-hidden="true"></span>
+          <span id="connection-text">Connecting</span>
+        </span>
+        <button class="button button-primary" type="button" data-setup>
+          <span class="terminal-icon" aria-hidden="true"></span> Agent setup
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-labelledby="runs-title">
+      <div class="sidebar-heading">
+        <h2 id="runs-title">Runs</h2>
+        <span class="count" id="run-count">0</span>
+      </div>
+      <nav id="runs" aria-labelledby="runs-title">
+        <p id="runs-empty" class="sidebar-empty">No runs yet</p>
+      </nav>
+      <div class="server-address">
+        <span>Local endpoint</span>
+        <code id="server-address"></code>
+      </div>
+    </aside>
+
+    <main class="main" id="main">
+      <header class="overview">
+        <div>
+          <h1 id="run-title">Agent activity</h1>
+          <div class="run-caption" id="run-caption" hidden>
+            <span id="run-status" class="state-pill"><i aria-hidden="true"></i><span></span></span>
+            <code id="run-id"></code>
+          </div>
+        </div>
+        <div class="last-update" id="last-update" hidden>
+          <span>Last report</span>
+          <time id="last-update-time"></time>
+        </div>
+      </header>
+
+      <p id="load-error" class="load-error" role="status" hidden>Couldn’t load the dashboard. Retrying shortly.</p>
+
+      <section id="onboarding" class="onboarding" aria-labelledby="onboarding-title">
+        <div class="onboarding-copy">
+          <h2 id="onboarding-title">Connect your first agent</h2>
+          <p>Send a progress report from your agent’s shell or HTTP client to start a run.</p>
+          <button class="button button-primary" type="button" data-setup>View reporting commands</button>
+        </div>
+        <div class="terminal-preview" aria-hidden="true">
+          <div class="terminal-bar"><i></i><i></i><i></i><span>POST /api/updates</span></div>
+          <pre><code>{
+  <span>"run_id"</span>: "review-001",
+  <span>"agent_id"</span>: "coordinator",
+  <span>"status"</span>: "running",
+  <span>"message"</span>: "Started repository review."
+}</code></pre>
+        </div>
+      </section>
+
+      <div id="run-workspace" hidden>
+        <dl class="metrics" aria-label="Run summary">
+          <div class="metric"><dt><i aria-hidden="true"></i>Agents</dt><dd id="agents-total">0</dd></div>
+          <div class="metric" data-status="running"><dt><i aria-hidden="true"></i>Running</dt><dd id="running-total">0</dd></div>
+          <div class="metric" data-status="completed"><dt><i aria-hidden="true"></i>Completed</dt><dd id="completed-total">0</dd></div>
+          <div class="metric" data-status="failed"><dt><i aria-hidden="true"></i>Failed</dt><dd id="failed-total">0</dd></div>
+        </dl>
+
+        <div class="panels">
+          <section class="panel" aria-labelledby="agents-title">
+            <header class="panel-header">
+              <h2 id="agents-title">Agents</h2>
+            </header>
+            <div id="agents" class="panel-body">
+              <p class="panel-placeholder" id="agents-placeholder">Loading agents…</p>
+              <ul class="agent-list" id="agent-list" role="list" hidden></ul>
+            </div>
+          </section>
+          <section class="panel" aria-labelledby="activity-title">
+            <header class="panel-header">
+              <h2 id="activity-title">Activity</h2>
+              <label class="activity-filter">
+                <span class="visually-hidden">Filter activity by agent</span>
+                <select id="filter-agent" disabled><option value="">All agents</option></select>
+              </label>
+            </header>
+            <div id="activity" class="panel-body">
+              <p class="panel-placeholder" id="activity-placeholder">Loading updates…</p>
+              <ol class="timeline" id="timeline" role="list" hidden></ol>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <template id="run-template">
+    <button class="run-button" type="button">
+      <span class="run-name"></span>
+      <span class="run-meta"><i aria-hidden="true"></i><span></span></span>
+    </button>
+  </template>
+
+  <template id="agent-template">
+    <li class="agent-row">
+      <div class="agent-top">
+        <h3></h3>
+        <span class="state-pill"><i aria-hidden="true"></i><span></span></span>
+      </div>
+      <p class="agent-message"></p>
+      <p class="agent-parent" hidden></p>
+      <div class="progress-row" hidden>
+        <progress max="100"></progress>
+        <span aria-hidden="true"></span>
+      </div>
+    </li>
+  </template>
+
+  <template id="event-template">
+    <li class="event">
+      <i aria-hidden="true"></i>
+      <div class="event-heading"><strong></strong><time></time></div>
+      <p class="event-message"></p>
+      <p class="event-status"></p>
+    </li>
+  </template>
+
+  <dialog id="setup-dialog" aria-labelledby="setup-title">
+    <div class="dialog-heading">
+      <div><h2 id="setup-title">Connect an agent</h2><p>Send an update to <code id="setup-address"></code>.</p></div>
+      <form method="dialog"><button class="button close-button" aria-label="Close" autofocus>×</button></form>
+    </div>
+    <fieldset class="setup-methods">
+      <legend class="visually-hidden">Reporting method</legend>
+      <label><input type="radio" name="method" value="cli" checked><span>CLI</span></label>
+      <label><input type="radio" name="method" value="http"><span>HTTP</span></label>
+    </fieldset>
+    <p id="method-hint" class="method-hint"></p>
+    <pre class="setup-command"><code id="report-command"></code></pre>
+    <div class="dialog-footer">
+      <a class="guide-link" href="/docs">Read the agent guide</a>
+      <button class="button button-primary" id="copy-command" type="button">Copy command</button>
+    </div>
+    <p id="copy-result" class="copy-result" role="status" hidden></p>
+  </dialog>
+</body>
+</html>

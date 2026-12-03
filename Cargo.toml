@@ -1,0 +1,29 @@
+[package]
+name = "pigwatch"
+version = "0.1.0"
+edition = "2024"
+description = "Local progress reporting for agents and subagents"
+
+[[bin]]
+name = "pigwatch"
+path = "src/main.rs"
+required-features = ["server"]
+
+[features]
+default = ["server"]
+server = ["dep:axum", "dep:clap", "dep:futures-util", "dep:pulldown-cmark", "dep:rusqlite", "dep:tokio"]
+
+[dependencies]
+anyhow = "1"
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"], optional = true }
+clap = { version = "4", features = ["derive", "env"], optional = true }
+futures-util = { version = "0.3", optional = true }
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"], optional = true }
+reqwest = { version = "0.12", default-features = false, features = ["json"] }
+rusqlite = { version = "0.38", features = ["bundled"], optional = true }
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "sync", "time"], optional = true }
+
+[[example]]
+name = "demo"
+required-features = ["server"]
